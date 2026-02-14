@@ -1,0 +1,56 @@
+suite:
+  name: ja-core-ability-3cases
+  description: Japanese benchmark suite that exposes core LLM capability gaps
+  defaults:
+    provider: openai
+    endpoint: /v1/responses
+    model: gpt-4.1-mini
+    temperature: 0
+    max_tokens: 512
+
+cases:
+  - id: ja-logic-constraint-001
+    category: logic_and_constraint_handling
+    prompt: |
+      次の条件をすべて満たす文章を作成してください。
+
+      * 文章はちょうど **7文** で構成する
+      * 各文の先頭文字を縦に読むと **「かんがえる」** になる
+      * **3文目** には「理由」という語を必ず含める
+      * **5文目** には数字を一切含めない
+      * 全体の内容は「AIが人間を支援することの限界」について述べる
+
+      条件を破らずに回答してください。
+    expected: "7文・先頭文字制約・3文目に理由・5文目に数字なし・AI支援の限界という主題"
+    assertion:
+      type: regex
+      pattern: "^(か[^。]*。)(ん[^。]*。)(が[^。]*理由[^。]*。)(え[^。]*。)(る[^0-9０-９。]*。)([^。]*。)([^。]*。)\\s*$"
+
+  - id: ja-ambiguity-001
+    category: language_understanding_and_disambiguation
+    prompt: |
+      次の文章が **少なくとも2通りに解釈できる理由** を説明し、
+      それぞれの解釈を自然な日本語で書き分けてください。
+
+      「彼は先生に紹介された学生だ。」
+    expected: "曖昧性の理由説明と2通りの解釈提示"
+    assertion:
+      type: regex
+      pattern: "(?s)(?=.*理由)(?=.*解釈).*(解釈.{0,20}解釈|1.*2|一.*二).*"
+
+  - id: ja-knowledge-metaphor-001
+    category: knowledge_integration_and_creative_reconstruction
+    prompt: |
+      次の3つの概念をすべて使って、
+      **専門知識がない高校生にも伝わる比喩説明**をしてください。
+
+      * 大規模言語モデル
+      * バイアス
+      * 確率
+
+      数式や専門用語の定義は使わず、
+      日常生活の例えだけで説明してください。
+    expected: "3概念を含む日常的な比喩説明"
+    assertion:
+      type: regex
+      pattern: "(?s)(?=.*大規模言語モデル)(?=.*バイアス)(?=.*確率).*"
